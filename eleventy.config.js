@@ -1,6 +1,7 @@
 // Eleventy config for the MRGA website. See AGENTS.md for the project rules.
 import { existsSync } from "node:fs";
 import { googleLink } from "./lib/calendar.js";
+import { layoutArticle } from "./lib/article-layout.js";
 
 export default function (eleventyConfig) {
   // Files copied as-is
@@ -94,6 +95,8 @@ export default function (eleventyConfig) {
     if (text.length <= max) return text;
     return text.slice(0, max).replace(/\s+\S*$/, "") + "…";
   });
+  eleventyConfig.addFilter("articleLayout", (html, cover, coverAlt, coverCaption) =>
+    layoutArticle(html, { cover, coverAlt, coverCaption }));
   eleventyConfig.addFilter("yes", (v) => /^y/i.test(v || ""));
   eleventyConfig.addFilter("json", (v) => JSON.stringify(v).replace(/</g, "\\u003c"));
   eleventyConfig.addFilter("uniqueCats", (posts) => [...new Set(posts.flatMap((p) => p.data.categories || []))].sort());

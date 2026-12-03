@@ -3,26 +3,53 @@ layout: layouts/base.njk
 navKey: news
 darkHead: true
 ---
-{#- One News & Stories post (also used for newsletter issues). The cover photo shows on top unless the text already starts with it. -#}
-<article{% if page.inputPath.startsWith("./src/posts/") %} data-item="{{ page.inputPath | replace('./', '') }}"{% endif %}>
+{#- One News & Stories post (also used for newsletter issues). Layout adapts automatically to image sizes and post length. -#}
+{%- set art = content | articleLayout(cover, cover_alt, cover_caption) -%}
+{%- set artHead -%}
   <header class="article-head">
-    <div class="wrap" style="max-width:860px">
+    <div class="wrap">
       <div class="crumbs"><a href="/">Home</a> / <a href="/news/">News</a></div>
       <span class="eyebrow">{% if isNewsletter %}Newsletter{% elif categories and categories.length %}{{ categories[0] }}{% else %}News{% endif %}</span>
       <h1>{{ title }}</h1>
       <div class="byline"><time datetime="{{ page.date | isoDate }}">{{ page.date | monthYear }}</time>{% if author %}<span>·</span><span>By {{ author }}</span>{% endif %}</div>
     </div>
   </header>
-  {%- if cover and not (cover in content) %}
-  <figure class="article-hero">
-    <img src="{{ cover }}" alt="{{ cover_alt or '' }}">
-    {% if cover_caption %}<figcaption>{{ cover_caption }}</figcaption>{% endif %}
-  </figure>
-  {%- endif %}
+{%- endset -%}
+{%- set shareLinks -%}
+  <div class="share"><a href="/news/">← All news &amp; stories</a>{% if collections.newsletters.length %}<a href="/news/#newsletters">Past newsletters</a>{% endif %}</div>
+{%- endset -%}
+<article class="article-post mode-{{ art.mode }}"{% if page.inputPath.startsWith("./src/posts/") %} data-item="{{ page.inputPath | replace('./', '') }}"{% endif %}>
+{%- if art.mode == "split" %}
+  <div class="article-split wrap">
+    {{ artHead | safe }}
+    {{ art.leadHtml | safe }}
+    <div class="article-body">
+      <div class="prose">
+{{ art.bodyHtml | safe }}
+      </div>
+      {{ shareLinks | safe }}
+    </div>
+  </div>
+{%- else %}
+  {{ artHead | safe }}
+  {%- if art.mode == "wide" %}{{ art.leadHtml | safe }}{% endif %}
   <div class="article-body wrap">
     <div class="prose">
-{{ content | safe }}
+      {%- if art.mode == "float" %}{{ art.leadHtml | safe }}{% endif %}
+{{ art.bodyHtml | safe }}
     </div>
-    <div class="share"><a href="/news/">← All news &amp; stories</a>{% if collections.newsletters.length %}<a href="/news/#newsletters">Past newsletters</a>{% endif %}</div>
+    {{ shareLinks | safe }}
   </div>
+{%- endif %}
 </article>
+<dialog class="photo-dialog" id="photoDialog" aria-label="Enlarged photo">
+  <div class="photo-dlg-inner">
+    <button type="button" class="photo-dlg-close" aria-label="Close photo">&times;</button>
+    <button type="button" class="photo-dlg-nav prev" aria-label="Previous photo" hidden>&#8249;</button>
+    <figure class="photo-dlg-fig">
+      <img src="" alt="">
+      <figcaption hidden></figcaption>
+    </figure>
+    <button type="button" class="photo-dlg-nav next" aria-label="Next photo" hidden>&#8250;</button>
+  </div>
+</dialog>

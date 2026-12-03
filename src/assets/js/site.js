@@ -115,3 +115,58 @@ document.querySelectorAll("[data-events]").forEach(function (box) {
     }
   });
 })();
+
+/* Article photo lightbox (<dialog id="photoDialog">). */
+(function () {
+  var dlg = document.getElementById("photoDialog");
+  if (!dlg || typeof dlg.showModal !== "function") return;
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("article.article-post button.photo-zoom"));
+  if (!buttons.length) return;
+  var dlgImg = dlg.querySelector(".photo-dlg-fig img");
+  var dlgCap = dlg.querySelector(".photo-dlg-fig figcaption");
+  var prevBtn = dlg.querySelector(".photo-dlg-nav.prev");
+  var nextBtn = dlg.querySelector(".photo-dlg-nav.next");
+  var closeBtn = dlg.querySelector(".photo-dlg-close");
+  var current = 0;
+
+  function showAt(idx) {
+    current = (idx + buttons.length) % buttons.length;
+    var btn = buttons[current];
+    var img = btn.querySelector("img");
+    var fig = btn.closest("figure");
+    var cap = fig ? fig.querySelector("figcaption") : null;
+    dlgImg.src = img ? img.currentSrc || img.src : "";
+    dlgImg.alt = img ? img.alt || "" : "";
+    if (cap && cap.innerHTML.trim()) {
+      dlgCap.innerHTML = cap.innerHTML;
+      dlgCap.hidden = false;
+    } else {
+      dlgCap.innerHTML = "";
+      dlgCap.hidden = true;
+    }
+    var multi = buttons.length >= 2;
+    prevBtn.hidden = !multi;
+    nextBtn.hidden = !multi;
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("article.article-post button.photo-zoom");
+    if (!btn) return;
+    var idx = buttons.indexOf(btn);
+    if (idx < 0) return;
+    showAt(idx);
+    dlg.showModal();
+  });
+
+  prevBtn.addEventListener("click", function () { showAt(current - 1); });
+  nextBtn.addEventListener("click", function () { showAt(current + 1); });
+  closeBtn.addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg || e.target.classList.contains("photo-dlg-inner")) dlg.close();
+  });
+  dlg.addEventListener("keydown", function (e) {
+    if (buttons.length < 2) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); showAt(current - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); showAt(current + 1); }
+  });
+})();
