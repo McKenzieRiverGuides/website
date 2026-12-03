@@ -48,8 +48,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing
 .logo-text small{display:block;font:500 11px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
 .nav{display:flex;align-items:center;gap:22px;list-style:none}
 .nav a{text-decoration:none;font:500 15px/1 var(--sans);opacity:.92}
-.nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
-.nav .btn{opacity:1;padding:11px 18px}
+.nav a:hover,.nav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+.nav a[aria-current]{text-decoration-color:#f1c79d}
+.nav .btn{opacity:1;padding:11px 18px;text-decoration:none}
 .menu-btn{display:none;background:none;border:1.5px solid rgba(255,255,255,.7);color:#fff;border-radius:8px;padding:8px 12px;font:600 14px var(--sans);cursor:pointer}
 
 /* hero */

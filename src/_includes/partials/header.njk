@@ -1,10 +1,10 @@
-{#- Shared site header + phone menu. navKey marks the current page. The logo is the way home (no "Home" link).
-   Leadership and Members live in the footer and on About/Join; Conservation and Drift Boat are deferred (see AGENTS.md). -#}
+{#- Shared site header + phone menu. navKey marks the current page.
+   Leadership and Members live in the footer and on Home/Join; Conservation and Drift Boat are deferred (see AGENTS.md). -#}
 {%- set nav = [
+  ["home", "Home", "/"],
   ["guides", "Find a Guide", "/find-a-guide/"],
   ["river", "River Conditions", "/river-conditions/"],
   ["news", "News", "/news/"],
-  ["about", "About", "/about/"],
   ["contact", "Contact", "/contact/"]
 ] -%}
 {%- set links -%}

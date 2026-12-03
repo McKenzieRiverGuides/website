@@ -53,24 +53,34 @@ document.querySelectorAll("[data-events]").forEach(function (box) {
   if (!box.querySelector("[data-event]:not([hidden])")) box.hidden = true;
 });
 
-/* Officer guide-card popup (<dialog>) and one-click copy buttons. */
+/* Officer guide-card & event popups (<dialog>) and one-click copy buttons. */
 (function () {
   document.addEventListener("click", function (e) {
-    var trigger = e.target.closest("[data-guide-dialog]");
+    var trigger = e.target.closest("[data-guide-dialog], [data-ev-dialog]");
     if (trigger) {
-      var dlg = document.getElementById(trigger.getAttribute("data-guide-dialog"));
+      if (trigger.hasAttribute("data-ev-dialog") && !window.matchMedia("(max-width: 700px)").matches) return;
+      var id = trigger.getAttribute("data-guide-dialog") || trigger.getAttribute("data-ev-dialog");
+      var dlg = document.getElementById(id);
       if (dlg && typeof dlg.showModal === "function") dlg.showModal();
       return;
     }
-    var closeBtn = e.target.closest(".guide-dlg-close");
+    var closeBtn = e.target.closest(".guide-dlg-close, .ev-dlg-close");
     if (closeBtn) {
       var openDlg = closeBtn.closest("dialog");
       if (openDlg) openDlg.close();
       return;
     }
-    if (e.target.matches("dialog.guide-dialog")) {
+    if (e.target.matches("dialog.guide-dialog, dialog.ev-dialog")) {
       e.target.close();
       return;
+    }
+    if (window.matchMedia("(max-width: 700px)").matches && !e.target.closest("a, button, .adm-tools")) {
+      var evCard = e.target.closest(".ev[data-ev-card-dialog]");
+      if (evCard) {
+        var evDlg = document.getElementById(evCard.getAttribute("data-ev-card-dialog"));
+        if (evDlg && typeof evDlg.showModal === "function") evDlg.showModal();
+        return;
+      }
     }
     var copyBtn = e.target.closest("[data-copy]");
     if (copyBtn) {

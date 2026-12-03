@@ -225,17 +225,12 @@ content:
       - { name: band_line, label: Line on the river photo band, type: string }
 
   - name: text-about
-    label: "Page text: About & history"
+    label: "Page text: History timeline"
     type: file
     path: src/_data/text/about.json
     format: json
-    description: Empty boxes show grey placeholder text on the website until you fill them in. Leave a blank line between paragraphs.
+    description: Milestones shown in "Nearly a century on the McKenzie" on the homepage.
     fields:
-      - { name: lead, label: "Who we are: first paragraph", type: text }
-      - { name: body, label: "Who we are: more text", type: text }
-      - { name: conservation, label: "Conservation: a sentence or two", type: text }
-      - { name: stewardship, label: "Stewardship: a sentence or two", type: text }
-      - { name: access, label: "River access: a sentence or two", type: text }
       - name: timeline
         label: History timeline
         type: object

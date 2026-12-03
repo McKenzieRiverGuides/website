@@ -23,8 +23,10 @@ pageCss: events.css
   <div class="wrap">
     {%- if collections.events.length %}
     <div class="events-top" id="events" data-events>
-      <span class="eyebrow">Coming up</span>
-      <h2>Association events</h2>
+      <div class="events-top-head">
+        <span class="eyebrow">Coming up</span>
+        <h2>Association events</h2>
+      </div>
       <div class="adm-slot" data-admin-new="events" hidden></div>
       {% include "partials/event-cards.njk" %}
     </div>

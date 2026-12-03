@@ -34,16 +34,16 @@ permalink: /
     </div>
   </div>
   {% if latest -%}
-  <a class="latest" href="{{ latest.url }}">
+  <a class="latest" href="/news/">
     <span class="latest-tag">Latest from the river</span>
     <div class="latest-body{% if not latest.data.cover %} text-only{% endif %}">
       {% if latest.data.cover %}<img class="latest-img cover" src="{{ latest.data.cover }}" alt="" width="76" height="76">{% endif %}
       <div>
         <h3>{{ latest.data.title }}</h3>
-        <span class="latest-meta">{{ latest.date | monthYear }} · Read the story →</span>
+        <span class="latest-meta">{{ latest.date | monthYear }}</span>
       </div>
     </div>
-    <span class="latest-all">All news &amp; stories</span>
+    <span class="latest-all">All news &amp; stories →</span>
   </a>
   {%- endif %}
   </div>
@@ -65,7 +65,7 @@ permalink: /
       <div><span class="eyebrow">Coming up</span><h2>Association events</h2></div>
       <a href="/news/#events">All news &amp; events →</a>
     </div>
-    {% set evShort = true %}{% include "partials/event-cards.njk" %}
+    {% include "partials/event-cards.njk" %}
   </div>
 </section>
 {%- endif %}
@@ -83,7 +83,7 @@ permalink: /
         <div class="pillar"><h3>Stewardship</h3><p>Caring for the river and its landings.</p></div>
         <div class="pillar"><h3>River access</h3><p>Keeping the McKenzie open to all.</p></div>
       </div>
-      <p style="margin-top:30px"><a class="btn btn-line" href="/about/">Our history</a></p>
+      <p style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-line" href="#history">Our history</a><a class="btn btn-line" href="/members/">See our members</a></p>
     </div>
     <figure class="history-photo">
       <div class="ph" style="aspect-ratio:2.8/1;border-radius:4px"><span class="ph-label">Second historic photo (to come)</span></div>

@@ -4,15 +4,41 @@
 <ul class="ev-cards">
   {%- for e in collections.events %}
   {%- set d = e.data %}
-  <li class="ev" data-item="{{ e.inputPath | replace('./', '') }}" data-event{% if d.event_date %} data-event-date="{{ d.event_date | isoDate }}"{% endif %}>
+  {%- set dlgId = "ev-dlg-" + e.page.fileSlug %}
+  <li class="ev" data-item="{{ e.inputPath | replace('./', '') }}" data-event{% if d.event_date %} data-event-date="{{ d.event_date | isoDate }}"{% endif %} data-ev-card-dialog="{{ dlgId }}">
     <div class="ev-date" aria-hidden="true">{% if d.event_date %}<span class="m">{{ d.event_date | monShort }}</span><span class="d">{{ d.event_date | dayNum }}</span>{% else %}<span class="m">Date</span><span class="d tba">TBA</span>{% endif %}</div>
     <div class="ev-body">
-      {% if d.members_only %}<span class="ev-tag">Members only</span>{% endif %}<h3>{{ d.title }}</h3>
+      <div class="ev-head"><h3>{{ d.title }}</h3>{% if d.members_only %}<span class="ev-tag">Members only</span>{% endif %}</div>
       <p class="ev-when">{% if d.event_date %}{{ d.event_date | longDate }}{% if d.time %} · {{ d.time }}{% endif %}{% else %}{{ d.when or "Date to come" }}{% endif %}</p>
       {% if d.place %}<p class="ev-place">{{ d.place }}</p>{% endif %}
       {% if d.description and not evShort %}<p class="ev-desc">{{ d.description }}</p>{% endif %}
-      {% if d.event_date %}<p class="ev-cal"><a href="/calendar/{{ e.page.fileSlug }}.ics" download>Add to calendar</a><a href="{{ d | googleCal }}" target="_blank" rel="noopener">Google Calendar <span aria-hidden="true">↗</span></a></p>{% endif %}
+      {% if d.event_date or d.description %}<p class="ev-cal">{% if d.event_date %}<a href="/calendar/{{ e.page.fileSlug }}.ics" download>Add to calendar</a><a href="{{ d | googleCal }}" target="_blank" rel="noopener">Google Calendar <span aria-hidden="true">↗</span></a>{% endif %}{% if d.description %}<button type="button" class="ev-more" data-ev-dialog="{{ dlgId }}" aria-label="View details for {{ d.title }}">Event details</button>{% endif %}</p>{% endif %}
     </div>
   </li>
   {%- endfor %}
 </ul>
+{%- for e in collections.events %}
+{%- set d = e.data %}
+{%- set dlgId = "ev-dlg-" + e.page.fileSlug %}
+<dialog class="ev-dialog" id="{{ dlgId }}" aria-labelledby="{{ dlgId }}-title">
+  <div class="ev-dlg-inner">
+    <button type="button" class="ev-dlg-close" aria-label="Close">×</button>
+    <div class="ev-dlg-head">
+      <div class="ev-date" aria-hidden="true">{% if d.event_date %}<span class="m">{{ d.event_date | monShort }}</span><span class="d">{{ d.event_date | dayNum }}</span>{% else %}<span class="m">Date</span><span class="d tba">TBA</span>{% endif %}</div>
+      <div>
+        {% if d.members_only %}<span class="ev-tag">Members only</span>{% endif %}
+        <h3 id="{{ dlgId }}-title">{{ d.title }}</h3>
+        <p class="ev-when">{% if d.event_date %}{{ d.event_date | longDate }}{% if d.time %} · {{ d.time }}{% endif %}{% else %}{{ d.when or "Date to come" }}{% endif %}</p>
+        {% if d.place %}<p class="ev-place">{{ d.place }}</p>{% endif %}
+      </div>
+    </div>
+    {% if d.description %}<p class="ev-dlg-desc">{{ d.description }}</p>{% endif %}
+    {% if d.event_date %}
+    <div class="ev-dlg-cta">
+      <a class="btn btn-cedar" href="/calendar/{{ e.page.fileSlug }}.ics" download>Add to calendar</a>
+      <a class="btn btn-line" href="{{ d | googleCal }}" target="_blank" rel="noopener">Google Calendar <span aria-hidden="true">↗</span></a>
+    </div>
+    {% endif %}
+  </div>
+</dialog>
+{%- endfor %}

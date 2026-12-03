@@ -49,7 +49,7 @@ npm run build      # build into _site/
 
 | Path | What it is |
 |---|---|
-| `src/*.njk` | One file per page (`guide.njk` makes one page per guide): `index` (homepage), `about`, `leadership`, `find-a-guide`, `members`, `join`, `news`, `river-conditions`, `contact`, `edit-listing`, `404` |
+| `src/*.njk` | One file per page (`guide.njk` makes one page per guide): `index` (homepage, includes About & history), `leadership`, `find-a-guide`, `members`, `join`, `news`, `river-conditions`, `contact`, `edit-listing`, `404` |
 | `src/_includes/layouts/` | `base.njk` (all inner pages), `home.njk` (homepage), `post.njk` (posts and newsletter issues) |
 | `src/_includes/partials/` | Shared header + phone menu, footer, `<head>`, guide card, Foundation link |
 | `src/posts/` | News & Stories, one Markdown file per post (`YYYY-MM-DD-slug.md`). Address `/news/<slug>/` |
@@ -129,11 +129,11 @@ npm run build      # build into _site/
 
 - Fonts: headings **Libre Caslon Text** (400/400i/700), body **Public Sans**. One Google Fonts link (in
   `partials/head.njk`).
-- Only the homepage (historic photo slideshow, "old film" look) and About (photo hero) have the large title
+- Only the homepage (historic photo slideshow, "old film" look) has the large title
   area. Every other page uses `.page-hero.compact` and its first section has `class="tight"`.
-- Top nav (set 2026-11-20, same on phone and desktop): Find a Guide, River Conditions, News, About, Contact,
-  Join button. No "Home" link: the logo goes home. Leadership, Members & supporters, the festival and "edit my
-  listing" are in the footer (Visit / The Association / Contact) and linked from About and Join. The News page
+- Top nav (same on phone and desktop): Home, Find a Guide, River Conditions, News, Contact,
+  Join button (About was merged into Home; `/about/` redirects 301 to `/`). Leadership, Members & supporters, the festival and "edit my
+  listing" are in the footer (Visit / The Association / Contact) and linked from Home/Contact/Join. The News page
   itself keeps its title "News & Stories". Conservation and Drift Boat pages are deferred (do not add them unless
   asked). Meeting minutes page was cut.
 - Accessibility: every page has a "Skip to content" link (header partial → `<main id="main">`), and Esc closes

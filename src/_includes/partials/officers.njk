@@ -1,4 +1,4 @@
-{#- Officer cards (photo, role, name, email, phone) from leadership.json. Used on Leadership, About and Contact. -#}
+{#- Officer cards (photo, role, name, email, phone) from leadership.json, plus guide/role popup dialogs. Used on Leadership and Contact. -#}
 <div class="officers">
   {%- for o in leadership.officers %}
   {%- set g = o | officerGuide(directory.guides) %}
