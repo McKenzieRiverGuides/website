@@ -120,7 +120,10 @@ npm run build      # build into _site/
   `lib/calendar.js`) and a Google Calendar link; all-day unless Time reads like "6 PM". Past events hide themselves.
   **No separate page per event and no Events page/menu item** (user, 2026-11-20); events stay as cards only.
 - **News & Stories:** few posts a year; newest first, month + year dates. River-hazard notices and stories
-  are mixed by date. Imported posts keep their original text, authors and categories.
+  are mixed by date. Imported posts keep their original text, authors and categories. Posts without a `cover`
+  image never show a green `.ph` placeholder box: they render as editorial `.text-only` cards on `/news/`
+  (`.pcard.text-only` with `plainExcerpt` in `eleventy.config.js`, `.feature.text-only`) and full-width text rows
+  on the homepage (`.post.text-only`, `.latest-body.text-only`); keep `assets/js/admin-editor.js` in sync.
 
 ## Design rules
 
