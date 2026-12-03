@@ -200,6 +200,8 @@ content:
           - { name: email, label: Email, type: string }
           - { name: phone, label: Phone, type: string }
           - { name: photo, label: Photo (square), type: image }
+          - { name: guide_slug, label: Guide page slug (optional, e.g. tyler-holloway), type: string }
+          - { name: duties, label: Short role summary (shown in popup), type: text }
       - name: board
         label: Board of directors
         type: object

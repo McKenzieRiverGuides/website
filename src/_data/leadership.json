@@ -1,10 +1,10 @@
 {
   "year": "2026",
   "officers": [
-    { "role": "President", "name": "Ty Holloway", "email": "holloway.ty88@gmail.com", "phone": "541-729-0692", "photo": "/images/leadership/ty-holloway.jpg" },
-    { "role": "President Elect", "name": "Clay Holloway", "email": "claytonholloway14@yahoo.com", "phone": "541-729-0692", "photo": "/images/leadership/clay-holloway.jpg" },
-    { "role": "Past President", "name": "Ethan Nickel", "email": "enickeloutfitters@gmail.com", "phone": "541-554-2303", "photo": "/images/leadership/ethan-nickel.jpg" },
-    { "role": "Secretary-Treasurer", "name": "Leah Helfrich", "email": "leahlouisehelfrich@gmail.com", "phone": "541-221-5186", "photo": "/images/leadership/leah-helfrich.jpg" }
+    { "role": "President", "name": "Ty Holloway", "email": "holloway.ty88@gmail.com", "phone": "541-729-0692", "photo": "/images/leadership/ty-holloway.jpg", "guide_slug": "tyler-holloway", "duties": "Leads the association and chairs the board of directors, overseeing overall affairs, meetings, and official agreements approved by the board." },
+    { "role": "President Elect", "name": "Clay Holloway", "email": "claytonholloway14@yahoo.com", "phone": "541-729-0692", "photo": "/images/leadership/clay-holloway.jpg", "guide_slug": "clayton-holloway", "duties": "Supports the president and board, stepping in with the president's full authority whenever the president is unavailable and handling projects assigned by the board." },
+    { "role": "Past President", "name": "Ethan Nickel", "email": "enickeloutfitters@gmail.com", "phone": "541-554-2303", "photo": "/images/leadership/ethan-nickel.jpg", "guide_slug": "ethan-nickel", "duties": "Mentors the president, president elect, and board — providing historical context, continuity, and steady support through leadership transitions." },
+    { "role": "Secretary-Treasurer", "name": "Leah Helfrich", "email": "leahlouisehelfrich@gmail.com", "phone": "541-221-5186", "photo": "/images/leadership/leah-helfrich.jpg", "guide_slug": "leah-helfrich", "duties": "Keeps the association's official records, meeting minutes, and member notices, manages association funds, receipts, and banking, and handles communication with members and the public through email, social media, and website." }
   ],
   "board": [
     { "name": "Chris Wright", "term_ends": "2026" },

@@ -52,3 +52,56 @@ document.querySelectorAll("[data-events-limit]").forEach(function (box) {
 document.querySelectorAll("[data-events]").forEach(function (box) {
   if (!box.querySelector("[data-event]:not([hidden])")) box.hidden = true;
 });
+
+/* Officer guide-card popup (<dialog>) and one-click copy buttons. */
+(function () {
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest("[data-guide-dialog]");
+    if (trigger) {
+      var dlg = document.getElementById(trigger.getAttribute("data-guide-dialog"));
+      if (dlg && typeof dlg.showModal === "function") dlg.showModal();
+      return;
+    }
+    var closeBtn = e.target.closest(".guide-dlg-close");
+    if (closeBtn) {
+      var openDlg = closeBtn.closest("dialog");
+      if (openDlg) openDlg.close();
+      return;
+    }
+    if (e.target.matches("dialog.guide-dialog")) {
+      e.target.close();
+      return;
+    }
+    var copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      var val = copyBtn.getAttribute("data-copy") || "";
+      if (!val) return;
+      function markCopied() {
+        var lbl = copyBtn.querySelector(".copy-label");
+        copyBtn.classList.add("copied");
+        if (lbl) lbl.textContent = "Copied";
+        clearTimeout(copyBtn._copyTimer);
+        copyBtn._copyTimer = setTimeout(function () {
+          copyBtn.classList.remove("copied");
+          if (lbl) lbl.textContent = "";
+        }, 1800);
+      }
+      function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = val;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        document.body.removeChild(ta);
+        markCopied();
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(val).then(markCopied, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+  });
+})();

@@ -121,6 +121,16 @@ export default function (eleventyConfig) {
     (board || []).forEach((m) => { (g[m.term_ends] = g[m.term_ends] || []).push(m.name); });
     return Object.keys(g).sort().map((y) => ({ year: y, names: g[y] }));
   });
+  // Match an officer (leadership.json) to their active guide record in directory.guides.
+  eleventyConfig.addFilter("officerGuide", (officer, guides) => {
+    if (!officer || !Array.isArray(guides)) return null;
+    if (officer.guide_slug) {
+      const bySlug = guides.find((g) => g.slug === officer.guide_slug);
+      if (bySlug) return bySlug;
+    }
+    const target = String(officer.name || "").trim().toLowerCase();
+    return guides.find((g) => `${g["First Name"] || ""} ${g["Last Name"] || ""}`.trim().toLowerCase() === target) || null;
+  });
 
   return {
     dir: { input: "src", output: "_site", includes: "_includes", data: "_data" },

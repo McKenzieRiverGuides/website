@@ -1,6 +1,76 @@
 {#- Officer cards (photo, role, name, email, phone) from leadership.json. Used on Leadership, About and Contact. -#}
 <div class="officers">
   {%- for o in leadership.officers %}
-  <div class="officer">{% if o.photo %}<img src="{{ o.photo }}" alt="{{ o.name }}" loading="lazy">{% else %}<div class="ph" aria-hidden="true" style="grid-row:1/span 3;aspect-ratio:1;border-radius:10px"></div>{% endif %}<span class="role">{{ o.role }}</span><h3>{{ o.name }}</h3><p class="contact">{% if o.email %}{% set at = o.email.split("@") %}<a href="mailto:{{ o.email }}">{{ at[0] }}<wbr>@{{ at[1] }}</a>{% endif %}{% if o.phone %}<a href="tel:+1{{ o.phone | telHref }}">{{ o.phone }}</a>{% endif %}</p></div>
+  {%- set g = o | officerGuide(directory.guides) %}
+  {%- set dlgId = "guide-dlg-" + g.slug if g else "" %}
+  <div class="officer">
+    {%- if o.photo and g -%}
+    <button type="button" class="officer-photo-btn" data-guide-dialog="{{ dlgId }}" aria-label="View {{ o.name }}'s guide card"><img src="{{ o.photo }}" alt="{{ o.name }}" loading="lazy"></button>
+    {%- elif o.photo -%}
+    <img src="{{ o.photo }}" alt="{{ o.name }}" loading="lazy">
+    {%- else -%}
+    <div class="ph" aria-hidden="true" style="grid-row:1/span 3;aspect-ratio:1;border-radius:10px"></div>
+    {%- endif -%}
+    <span class="role">{{ o.role }}</span>
+    <h3>{% if g %}<button type="button" class="officer-name-btn" data-guide-dialog="{{ dlgId }}">{{ o.name }}</button>{% else %}{{ o.name }}{% endif %}</h3>
+    <div class="contact">
+      {%- if o.email %}{% set at = o.email.split("@") -%}
+      <span class="contact-row"><a href="mailto:{{ o.email }}">{{ at[0] }}<wbr>@{{ at[1] }}</a><button type="button" class="copy-btn" data-copy="{{ o.email }}" aria-label="Copy {{ o.name }}'s email" title="Copy email"><svg class="copy-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label" aria-live="polite"></span></button></span>
+      {%- endif -%}
+      {%- if o.phone -%}
+      <span class="contact-row"><a href="tel:+1{{ o.phone | telHref }}">{{ o.phone }}</a><button type="button" class="copy-btn" data-copy="{{ o.phone }}" aria-label="Copy {{ o.name }}'s phone number" title="Copy phone number"><svg class="copy-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label" aria-live="polite"></span></button></span>
+      {%- endif -%}
+    </div>
+  </div>
   {%- endfor %}
 </div>
+{%- for o in leadership.officers %}
+  {%- set g = o | officerGuide(directory.guides) %}
+  {%- if g %}
+  {%- set gName = (g["First Name"] + " " + g["Last Name"]) | trim %}
+  {%- set gFirst = g["First Name"] or gName %}
+  {%- set gPhoto = (g.Photo | guidePhoto) or o.photo %}
+  {%- set ph = g.Phone | phones %}
+  {%- set tp = g.Phone | textPhone %}
+  {%- set isFb = g.Link and ("facebook.com" in (g.Link | lower) or "fb.com" in (g.Link | lower)) %}
+<dialog class="guide-dialog" id="guide-dlg-{{ g.slug }}" aria-labelledby="guide-dlg-title-{{ g.slug }}">
+  <div class="guide-dlg-inner">
+    <button type="button" class="guide-dlg-close" aria-label="Close">×</button>
+    <div class="guide-dlg-body">
+      <div class="guide-dlg-aside">
+        {%- if gPhoto %}
+        <img class="guide-dlg-photo" src="{{ gPhoto }}" alt="{{ gName }}" loading="lazy">
+        {%- endif %}
+        <div class="guide-dlg-id">
+          <h3 class="guide-dlg-name" id="guide-dlg-title-{{ g.slug }}">{{ gName }}</h3>
+          <span class="eyebrow guide-dlg-role">{{ o.role }}</span>
+        </div>
+        {%- if g["Life Member"] | yes %}<span class="badge">Life member</span>{% endif %}
+      </div>
+      <div class="guide-dlg-content">
+        {%- if o.duties %}
+        <p class="guide-dlg-duties">{{ o.duties }}</p>
+        {%- endif %}
+        {%- if ph.length or g.Email or tp or g.Link %}
+        <div class="guide-dlg-cta">
+          {%- for p in ph %}
+          <a class="btn {{ 'btn-cedar' if loop.first else 'btn-line' }}" href="tel:+1{{ p | telHref }}">Call {{ p }}</a>
+          {%- endfor %}
+          {%- if g.Email %}
+          <a class="btn {{ 'btn-line' if ph.length else 'btn-cedar' }}" href="mailto:{{ g.Email }}?subject={{ ('Trip inquiry from the McKenzie River Guides website') | urlencode }}">Send an email</a>
+          {%- endif %}
+          {%- if tp %}
+          <a class="btn btn-line sms" href="sms:+1{{ tp | telHref }}">Send a text</a>
+          {%- endif %}
+          {%- if g.Link %}
+          <a class="btn btn-line" href="{{ g.Link | linkHref }}" target="_blank" rel="noopener">{% if isFb %}Facebook page{% else %}Visit website{% endif %} <span aria-hidden="true">↗</span></a>
+          {%- endif %}
+        </div>
+        {%- endif %}
+        <div class="guide-dlg-foot"><a href="/guides/{{ g.slug }}/">View full guide page →</a></div>
+      </div>
+    </div>
+  </div>
+</dialog>
+  {%- endif %}
+{%- endfor %}
