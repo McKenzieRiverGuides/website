@@ -36,8 +36,8 @@ permalink: /
   {% if latest -%}
   <a class="latest" href="{{ latest.url }}">
     <span class="latest-tag">Latest from the river</span>
-    <div class="latest-body">
-      {% if latest.data.cover %}<img class="latest-img cover" src="{{ latest.data.cover }}" alt="" width="76" height="76">{% else %}<div class="ph latest-img"></div>{% endif %}
+    <div class="latest-body{% if not latest.data.cover %} text-only{% endif %}">
+      {% if latest.data.cover %}<img class="latest-img cover" src="{{ latest.data.cover }}" alt="" width="76" height="76">{% endif %}
       <div>
         <h3>{{ latest.data.title }}</h3>
         <span class="latest-meta">{{ latest.date | monthYear }} · Read the story →</span>
@@ -164,7 +164,7 @@ permalink: /
       </div>
       <div class="news-list">
         {%- for p in collections.posts | head(3) %}
-        <a class="post" href="{{ p.url }}">{% if p.data.cover %}<img class="cover" src="{{ p.data.cover }}" alt="" loading="lazy">{% else %}<div class="ph"></div>{% endif %}<div><time datetime="{{ p.date | isoDate }}">{{ p.date | monthYear }}</time><h3>{{ p.data.title }}</h3>{% if p.data.summary %}<p>{{ p.data.summary | truncate(160) }}</p>{% endif %}</div></a>
+        <a class="post{% if not p.data.cover %} text-only{% endif %}" href="{{ p.url }}">{% if p.data.cover %}<img class="cover" src="{{ p.data.cover }}" alt="" loading="lazy">{% endif %}<div><time datetime="{{ p.date | isoDate }}">{{ p.date | monthYear }}</time><h3>{{ p.data.title }}</h3>{% if p.data.summary %}<p>{{ p.data.summary | truncate(160) }}</p>{% endif %}</div></a>
         {%- endfor %}
       </div>
     </div>

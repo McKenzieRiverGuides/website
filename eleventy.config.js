@@ -79,6 +79,21 @@ export default function (eleventyConfig) {
     return name && /^[\w.-]+\.(jpe?g|png|webp)$/i.test(name) && existsSync(`src/images/guides/${name}`) ? `/images/guides/${name}` : "";
   });
   eleventyConfig.addFilter("head", (arr, n) => (arr || []).slice(0, n));
+  eleventyConfig.addFilter("plainExcerpt", (html, max = 320) => {
+    const text = String(html || "")
+      .replace(/<figure[\s\S]*?<\/figure>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text.length <= max) return text;
+    return text.slice(0, max).replace(/\s+\S*$/, "") + "…";
+  });
   eleventyConfig.addFilter("yes", (v) => /^y/i.test(v || ""));
   eleventyConfig.addFilter("json", (v) => JSON.stringify(v).replace(/</g, "\\u003c"));
   eleventyConfig.addFilter("uniqueCats", (posts) => [...new Set(posts.flatMap((p) => p.data.categories || []))].sort());

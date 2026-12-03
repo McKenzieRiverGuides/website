@@ -400,10 +400,21 @@ body.menu-open{overflow:hidden}
 [id]{scroll-margin-top:24px}
 
 /* ---- Real-site additions (Eleventy build) ---- */
-/* Post cover photos in cards (posts without a cover keep the .ph pattern) */
+/* Post cover photos in cards (posts without a cover use editorial text-only cards) */
 .cover{width:100%;height:auto;object-fit:cover;background:var(--paper-2)}
 .feature .cover{aspect-ratio:3/2;border-radius:8px}
+.feature.text-only{grid-template-columns:1fr;background:#fff;border:1px solid var(--line);border-left:4px solid var(--cedar);border-radius:12px;padding:36px 40px;transition:border-color .2s,box-shadow .2s}
+.feature.text-only:hover{border-color:rgba(31,61,58,.28);border-left-color:var(--cedar);box-shadow:0 8px 24px rgba(31,61,58,.08)}
+.feature.text-only > div{max-width:760px}
 .pcard .cover{aspect-ratio:4/3;border-radius:8px}
+.pcard.text-only{background:#fff;border:1px solid var(--line);border-top:3px solid var(--cedar);border-radius:8px;padding:24px 24px 20px;gap:12px;transition:border-color .2s,box-shadow .2s,transform .2s}
+.pcard.text-only:hover{border-color:rgba(31,61,58,.28);border-top-color:var(--cedar);box-shadow:0 8px 24px rgba(31,61,58,.08);transform:translateY(-2px)}
+.pcard.text-only .cat{color:var(--cedar)}
+.pcard.text-only h3{font-size:24px;line-height:1.18;color:var(--river)}
+.pcard.text-only p{font-size:15.5px;line-height:1.58}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.pcard-foot .more{font:600 13.5px/1 var(--sans);color:var(--river)}
+@media (max-width:600px){.feature.text-only{padding:24px}}
 .article-hero img{width:100%;height:auto;max-height:620px;object-fit:cover;border-radius:8px}
 .prose img{height:auto;border-radius:6px;margin:8px 0}
 .prose p > em:only-child{display:block;font-size:14px;color:var(--muted);margin-top:-14px}

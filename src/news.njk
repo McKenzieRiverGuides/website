@@ -31,8 +31,8 @@ pageCss: events.css
     {%- endif %}
 
     {% if first -%}
-    <a class="feature" href="{{ first.url }}" data-item="{{ first.inputPath | replace('./', '') }}">
-      {% if first.data.cover %}<img class="cover" src="{{ first.data.cover }}" alt="" loading="eager">{% else %}<div class="ph"></div>{% endif %}
+    <a class="feature{% if not first.data.cover %} text-only{% endif %}" href="{{ first.url }}" data-item="{{ first.inputPath | replace('./', '') }}">
+      {% if first.data.cover %}<img class="cover" src="{{ first.data.cover }}" alt="" loading="eager">{% endif %}
       <div>
         <time datetime="{{ first.date | isoDate }}">{{ first.date | monthYear }}</time>
         <h2>{{ first.data.title }}</h2>
@@ -53,7 +53,12 @@ pageCss: events.css
 
     <div class="post-grid">
       {%- for p in posts %}{% if not loop.first %}
-      <a class="pcard" href="{{ p.url }}" data-item="{{ p.inputPath | replace('./', '') }}" data-cats="{{ (p.data.categories or []) | join('|') }}">{% if p.data.cover %}<img class="cover" src="{{ p.data.cover }}" alt="" loading="lazy">{% else %}<div class="ph"></div>{% endif %}{% if p.data.categories and p.data.categories.length %}<span class="cat">{{ p.data.categories[0] }}</span>{% endif %}<h3>{{ p.data.title }}</h3>{% if p.data.summary %}<p>{{ p.data.summary }}</p>{% endif %}<time datetime="{{ p.date | isoDate }}">{{ p.date | monthYear }}</time></a>
+      {%- if p.data.cover -%}
+      <a class="pcard" href="{{ p.url }}" data-item="{{ p.inputPath | replace('./', '') }}" data-cats="{{ (p.data.categories or []) | join('|') }}"><img class="cover" src="{{ p.data.cover }}" alt="" loading="lazy">{% if p.data.categories and p.data.categories.length %}<span class="cat">{{ p.data.categories[0] }}</span>{% endif %}<h3>{{ p.data.title }}</h3>{% if p.data.summary %}<p>{{ p.data.summary }}</p>{% endif %}<time datetime="{{ p.date | isoDate }}">{{ p.date | monthYear }}</time></a>
+      {%- else -%}
+      {%- set snippet = (p.templateContent | plainExcerpt(320)) or p.data.summary -%}
+      <a class="pcard text-only" href="{{ p.url }}" data-item="{{ p.inputPath | replace('./', '') }}" data-cats="{{ (p.data.categories or []) | join('|') }}">{% if p.data.categories and p.data.categories.length %}<span class="cat">{{ p.data.categories[0] }}</span>{% endif %}<h3>{{ p.data.title }}</h3>{% if snippet %}<p>{{ snippet }}</p>{% endif %}<div class="pcard-foot"><time datetime="{{ p.date | isoDate }}">{{ p.date | monthYear }}</time><span class="more">Read →</span></div></a>
+      {%- endif -%}
       {%- endif %}{% endfor %}
     </div>
 

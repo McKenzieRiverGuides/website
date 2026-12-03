@@ -303,15 +303,30 @@
       if (type === "posts" && f.draft && !n.matches("article")) { n.remove(); return; }
       if (n.matches(".pcard")) {
         n.innerHTML = "";
-        n.appendChild(f.cover ? el("img", { class: "cover", src: shownSrc(f.cover), alt: "" }) : el("div", { class: "ph" }));
+        n.classList.toggle("text-only", !f.cover);
+        if (f.cover) n.appendChild(el("img", { class: "cover", src: shownSrc(f.cover), alt: "" }));
         if (f.categories && f.categories.length) n.appendChild(el("span", { class: "cat", text: f.categories[0] }));
         n.appendChild(el("h3", { text: f.title }));
         if (f.summary) n.appendChild(el("p", { text: f.summary }));
-        n.appendChild(el("time", { text: monthYear(f.date) }));
+        if (f.cover) {
+          n.appendChild(el("time", { text: monthYear(f.date) }));
+        } else {
+          n.appendChild(el("div", { class: "pcard-foot" }, [
+            el("time", { text: monthYear(f.date) }),
+            el("span", { class: "more", text: "Read →" }),
+          ]));
+        }
       } else if (n.matches(".feature")) {
+        n.classList.toggle("text-only", !f.cover);
         var h = n.querySelector("h2"); if (h) h.textContent = f.title;
         var ps = n.querySelectorAll("div > p"); if (ps[0] && !ps[0].querySelector(".btn")) ps[0].textContent = f.summary || "";
-        var img = n.querySelector("img.cover"); if (img && f.cover) img.src = shownSrc(f.cover);
+        var img = n.querySelector("img.cover");
+        if (f.cover) {
+          if (img) img.src = shownSrc(f.cover);
+          else n.insertBefore(el("img", { class: "cover", src: shownSrc(f.cover), alt: "" }), n.firstChild);
+        } else if (img) {
+          img.remove();
+        }
         var t = n.querySelector("time"); if (t) t.textContent = monthYear(f.date);
       } else if (n.matches("article")) {
         var h1 = n.querySelector("h1"); if (h1) h1.textContent = f.title;

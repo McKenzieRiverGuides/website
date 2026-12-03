@@ -276,7 +276,9 @@ body.menu-open .site-head{position:fixed;z-index:45;color:#fff}
 body.menu-open{overflow:hidden}
 footer .logo-text{color:#fff}
 .latest-img.cover{object-fit:cover;width:100%;height:auto}
+.latest-body.text-only{grid-template-columns:1fr}
 .post .cover{aspect-ratio:4/3;border-radius:6px;object-fit:cover;width:100%;height:auto}
+.post.text-only{grid-template-columns:1fr}
 .menu-panel{padding-top:150px}
 .menu-panel a.btn{display:inline-flex;padding:13px 22px;border-bottom:0}
 @media (max-width:600px){.menu-panel{padding-top:116px}}
