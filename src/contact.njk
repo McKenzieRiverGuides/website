@@ -36,23 +36,11 @@ permalink: /contact/
           <p>Change your business, website, phone or specialties yourself. We'll email you a sign-in link.</p>
           <span class="go">Edit my listing →</span>
         </a>
-        <a class="route" href="/river-conditions/">
-          <span class="eyebrow">Planning a day out</span>
-          <h3>River conditions</h3>
-          <p>Live flow, water temperature and the NOAA forecast from gauges up and down the McKenzie.</p>
-          <span class="go">Check the river →</span>
-        </a>
-        <a class="route" href="/#festival">
-          <span class="eyebrow">Every year</span>
-          <h3>Wooden Boat Festival</h3>
-          <p>Organized by Oregon's Boat and sponsored by the association. Festival questions go to Oregon's Boat.</p>
-          <span class="go">This year's festival →</span>
-        </a>
-        <a class="route" href="{{ settings.foundation_url or '/join/#give' }}"{% if settings.foundation_url %} target="_blank" rel="noopener"{% endif %}>
-          <span class="eyebrow">Tax-deductible giving</span>
-          <h3>Give to the river</h3>
-          <p>Gifts go to the McKenzie Guides Foundation, a separate 501(c)(3). MRGA dues aren't deductible.</p>
-          <span class="go">Ways to give →</span>
+        <a class="route" href="#officers">
+          <span class="eyebrow">Leadership</span>
+          <h3>Reach an officer</h3>
+          <p>Contact an association officer directly by email or phone.</p>
+          <span class="go">See the officers ↓</span>
         </a>
       </div>
     </div>
@@ -75,7 +63,7 @@ permalink: /contact/
   <div class="wrap">
     <div class="sec-head">
       <div><span class="eyebrow">Officers {{ leadership.year }}</span><h2>Reach an officer</h2></div>
-      <p>Guides elected by the membership. For general questions, the association email above is the quickest way.</p>
+      <p>For general questions, <a href="mailto:{{ settings.email }}">{{ settings.email }}</a> is the quickest way to get a response.</p>
     </div>
     {% include "partials/officers.njk" %}
     <p style="margin-top:28px"><a class="btn btn-line" href="/leadership/">See the full board of directors</a></p>
