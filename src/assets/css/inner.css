@@ -130,12 +130,19 @@ section.boat .split > div > p{opacity:.85;max-width:520px}
 
 /* Contact: "where to start" cards (light version of .boat-link) */
 .routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.route{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;transition:border-color .2s,transform .2s}
+.route{display:flex;flex-direction:column;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:border-color .2s,transform .2s}
 .route:hover{border-color:var(--cedar);transform:translateY(-2px)}
 .route h3{font-size:22px;margin:8px 0 6px}
 .route p{font-size:15px;color:var(--muted);margin-bottom:12px;flex:1}
 .route .go{font:600 14px var(--sans);color:var(--cedar)}
 @media (max-width:600px){.routes{grid-template-columns:1fr}}
+body[data-page="contact"] section.tight{padding:24px 0 28px}
+body[data-page="contact"] #write{padding:20px 24px}
+body[data-page="contact"] #write p{margin-bottom:14px}
+body[data-page="contact"] #write dl{margin-top:16px!important}
+body[data-page="contact"] #write dl div{padding:8px 0}
+body[data-page="contact"] #officers{padding:28px 0 64px}
+body[data-page="contact"] #officers .sec-head{margin-bottom:22px}
 
 /* timeline */
 .timeline{list-style:none;position:relative;max-width:820px}
