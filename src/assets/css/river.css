@@ -4,8 +4,11 @@ section.tight{padding:20px 0 44px}
 .river-notice{background:#fbf5ed;border:1px solid rgba(181,101,43,.32);border-left:4px solid var(--cedar);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:14px;line-height:1.5;color:var(--ink)}
 .river-notice[hidden]{display:none}
 .river-notice a{color:var(--river);font-weight:600}
-.rc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:20px;align-items:start}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.rc-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);grid-template-rows:auto 1fr;grid-template-areas:"head chart" "meta chart";column-gap:28px;align-items:start}
+.rc-head{grid-area:head;border-right:1px solid var(--line);padding-right:24px}
+.rc-meta{grid-area:meta;border-right:1px solid var(--line);padding-right:24px;height:100%}
+.rc-chart{grid-area:chart;min-width:0}
 .card h2{font-size:clamp(24px,2.4vw,30px);margin:8px 0 4px}
 .updated{display:block;color:var(--muted);font-size:13px}
 .now{display:flex;flex-direction:column;gap:6px}
@@ -88,5 +91,5 @@ details.table th{font:600 11px/1.4 var(--sans);letter-spacing:.12em;text-transfo
 .gc .spark-wrap .spin{position:absolute;left:50%;top:50%;margin:-7px 0 0 -7px}
 .gc .spark-wrap.done .spin{display:none}
 .gc .tr .spin{margin-right:6px}
-@media (max-width:1000px){.rc-grid{grid-template-columns:1fr}.rc-grid > .card:last-child{order:-1}.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.rc-card{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"head" "chart" "meta";row-gap:16px}.rc-head{border-right:0;padding-right:0;padding-bottom:14px;border-bottom:1px solid var(--line)}.rc-meta{border-right:0;padding-right:0;height:auto}.rc-meta .small{margin-top:0;border-bottom:0;padding-bottom:0}.gauges{grid-template-columns:repeat(2,minmax(0,1fr))}.links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.page-hero.compact{padding-bottom:18px}.now-vals{gap:20px}.now-vals b{font-size:24px}.card{padding:18px}.gauges,.links{grid-template-columns:1fr}.chart{height:210px}.seg button{padding:8px 11px;font-size:13px}}

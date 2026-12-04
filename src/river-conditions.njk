@@ -26,48 +26,51 @@ pageScript: river.js
 <section class="tight">
   <div class="wrap">
     <div class="river-notice" id="river-notice" hidden role="status"></div>
-    <div class="rc-grid">
-    <div class="card">
-      <span class="eyebrow" id="d-place">Main gauge</span>
-      <h2 id="d-name">McKenzie near Vida</h2>
-      <small class="updated" id="d-id">USGS gauge 14162500</small>
-      <div class="small">
-        <div><b id="v-height">—</b><span>Gauge height</span></div>
-        <div><b id="v-turb">—</b><span>Turbidity</span></div>
-        <div><b id="v-do">—</b><span>Oxygen</span></div>
-        <div><b id="v-ph">—</b><span>pH</span></div>
+    <div class="card rc-card">
+      <div class="rc-head">
+        <span class="eyebrow" id="d-place">Main gauge</span>
+        <h2 id="d-name">McKenzie near Vida</h2>
+        <small class="updated" id="d-id">USGS gauge 14162500</small>
       </div>
-      <p class="note-sm">Turbidity is how cloudy the water is: lower is clearer. <a id="d-usgs" href="https://waterdata.usgs.gov/monitoring-location/14162500/" target="_blank" rel="noopener">All readings at USGS ↗</a></p>
-    </div>
 
-    <div class="card">
-      <div class="chart-tools">
-        <div class="seg" role="group" aria-label="Reading" id="metric">
-          <button type="button" data-m="00060" aria-pressed="true">Flow</button>
-          <button type="button" data-m="00010" aria-pressed="false">Water temp</button>
-          <button type="button" data-m="00065" aria-pressed="false">Gauge height</button>
+      <div class="rc-chart">
+        <div class="chart-tools">
+          <div class="seg" role="group" aria-label="Reading" id="metric">
+            <button type="button" data-m="00060" aria-pressed="true">Flow</button>
+            <button type="button" data-m="00010" aria-pressed="false">Water temp</button>
+            <button type="button" data-m="00065" aria-pressed="false">Gauge height</button>
+          </div>
+          <div class="seg" role="group" aria-label="Time range" id="range">
+            <button type="button" data-d="1" aria-pressed="true">24 hours</button>
+            <button type="button" data-d="7" aria-pressed="false">7 days</button>
+            <button type="button" data-d="30" aria-pressed="false">30 days</button>
+          </div>
         </div>
-        <div class="seg" role="group" aria-label="Time range" id="range">
-          <button type="button" data-d="1" aria-pressed="true">24 hours</button>
-          <button type="button" data-d="7" aria-pressed="false">7 days</button>
-          <button type="button" data-d="30" aria-pressed="false">30 days</button>
+        <div class="chart-head"><div class="chart-title" id="c-title">Flow near Vida, last 24 hours</div>
+          <div class="legend" id="legend" hidden><span><i class="sw obs"></i>Observed (USGS)</span><span><i class="sw fc"></i>NOAA forecast</span></div></div>
+        <div class="chart" id="chart">
+          <div class="chart-msg" id="c-msg"><div><span class="spin" aria-hidden="true"></span>Loading river readings…</div></div>
+          <div class="tip" id="tip"></div>
         </div>
+        <div class="chart-foot">
+          <span>Observed: USGS (provisional). <span id="fc-issued"></span></span>
+          <a id="fc-link" href="https://www.nwrfc.noaa.gov/river/station/flowplot/flowplot.cgi?lid=VIDO3" target="_blank" rel="noopener">NOAA flow forecast for Vida ↗</a>
+        </div>
+        <details class="table">
+          <summary>Show as a table</summary>
+          <table><thead><tr><th id="t-when">Time</th><th>Low</th><th>Average</th><th>High</th></tr></thead><tbody id="t-body"></tbody></table>
+        </details>
       </div>
-      <div class="chart-head"><div class="chart-title" id="c-title">Flow near Vida, last 24 hours</div>
-        <div class="legend" id="legend" hidden><span><i class="sw obs"></i>Observed (USGS)</span><span><i class="sw fc"></i>NOAA forecast</span></div></div>
-      <div class="chart" id="chart">
-        <div class="chart-msg" id="c-msg"><div><span class="spin" aria-hidden="true"></span>Loading river readings…</div></div>
-        <div class="tip" id="tip"></div>
+
+      <div class="rc-meta">
+        <div class="small">
+          <div><b id="v-height">—</b><span>Gauge height</span></div>
+          <div><b id="v-turb">—</b><span>Turbidity</span></div>
+          <div><b id="v-do">—</b><span>Oxygen</span></div>
+          <div><b id="v-ph">—</b><span>pH</span></div>
+        </div>
+        <p class="note-sm">Turbidity is how cloudy the water is: lower is clearer. <a id="d-usgs" href="https://waterdata.usgs.gov/monitoring-location/14162500/" target="_blank" rel="noopener">All readings at USGS ↗</a></p>
       </div>
-      <div class="chart-foot">
-        <span>Observed: USGS (provisional). <span id="fc-issued"></span></span>
-        <a id="fc-link" href="https://www.nwrfc.noaa.gov/river/station/flowplot/flowplot.cgi?lid=VIDO3" target="_blank" rel="noopener">NOAA flow forecast for Vida ↗</a>
-      </div>
-      <details class="table">
-        <summary>Show as a table</summary>
-        <table><thead><tr><th id="t-when">Time</th><th>Low</th><th>Average</th><th>High</th></tr></thead><tbody id="t-body"></tbody></table>
-      </details>
-    </div>
     </div>
     <div class="gauge-pick-bar"><span>Select a gauge · Upstream to downstream</span></div>
     <div class="gauges" id="gauges" role="group" aria-label="Choose a McKenzie River gauge"></div>

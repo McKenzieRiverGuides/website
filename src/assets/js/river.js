@@ -420,8 +420,8 @@
     draw();
 
     if (scrollIfHidden) {
-      var grid = document.querySelector(".rc-grid");
-      if (grid && grid.getBoundingClientRect().top < 80) {
+      var card = document.querySelector(".rc-card");
+      if (card && card.getBoundingClientRect().top < 80) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
