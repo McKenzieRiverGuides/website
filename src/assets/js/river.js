@@ -1,17 +1,19 @@
 /* River conditions: loads combined USGS + NOAA readings from /api/river (cached in Cloudflare KV),
-   falling back to direct USGS/NOAA calls (e.g. on localhost dev) or localStorage if offline. */
+   falling back to direct USGS/NOAA calls (e.g. on localhost dev) or localStorage if offline.
+   All three gauges are selectable and switch the top hero, detail card, chart, and table. */
 (function () {
   var VIDA = "14162500";
-  /* Only gauges NOAA forecasts (user, 2026-11-19). [USGS id, name, place, NOAA forecast point] */
+  /* Only gauges NOAA forecasts (user, 2026-11-19).
+     [USGS id, full name, place, NOAA forecast point, short chart label, short forecast name] */
   var GAUGES = [
-    ["14158850", "McKenzie below Trail Bridge Dam", "Near Belknap Springs", "TRBO3"],
-    ["14162500", "McKenzie near Vida", "Main gauge", "VIDO3"],
-    ["14163900", "McKenzie near Walterville", "Walterville", "MCZO3"]
+    ["14158850", "McKenzie below Trail Bridge Dam", "Near Belknap Springs", "TRBO3", "below Trail Bridge Dam", "Trail Bridge"],
+    ["14162500", "McKenzie near Vida", "Main gauge", "VIDO3", "near Vida", "Vida"],
+    ["14163900", "McKenzie near Walterville", "Walterville", "MCZO3", "near Walterville", "Walterville"]
   ];
   var OGC = "https://api.waterdata.usgs.gov/ogcapi/v1/collections/";
   var NOAA = "https://api.water.noaa.gov/nwps/v1/gauges/";
   var WQ = ["00060", "00010", "00065", "63680", "00300", "00400"];
-  var STORAGE_KEY = "mrga_river_v1";
+  var STORAGE_KEY = "mrga_river_v2";
 
   var METRIC = {
     "00060": { name: "Flow", unit: " cfs", fmt: function (v) { return Math.round(v).toLocaleString(); } },
@@ -23,6 +25,10 @@
   var set = function (id, t) { var el = $(id); if (el) el.textContent = t; };
   var whenFmt = function (t) { return t.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
   var last = function (s) { return s && s[s.length - 1]; };
+  var findGauge = function (site) {
+    for (var i = 0; i < GAUGES.length; i++) if (GAUGES[i][0] === site) return GAUGES[i];
+    return GAUGES[1];
+  };
 
   /* flow change over the last 24 hours */
   function trend(s) {
@@ -93,28 +99,22 @@
       });
   }
 
-  function directHistory(sites, codes, nDays, multiSite) {
+  function directHistory(site, codes, nDays) {
     var start = new Date(Date.now() - nDays * 864e5).toISOString().replace(/\.\d+Z$/, "Z");
-    var props = multiSite ? "monitoring_location_id,time,value,parameter_code" : "time,value,parameter_code";
-    var url = OGC + "continuous/items?f=csv&limit=10000&skipGeometry=true&properties=" + props +
-      "&monitoring_location_id=" + sites.map(function (s) { return "USGS-" + s; }).join(",") +
-      "&parameter_code=" + codes.join(",") + "&datetime=" + start + "/..";
+    var url = OGC + "continuous/items?f=csv&limit=10000&skipGeometry=true&properties=time,value,parameter_code" +
+      "&monitoring_location_id=USGS-" + site + "&parameter_code=" + codes.join(",") + "&datetime=" + start + "/..";
     return fetchWithTimeout(url, 10000)
       .then(function (r) { if (!r.ok) throw r.status; return r.text(); })
       .then(function (csv) {
         var rows = csv.trim().split(/\r?\n/), head = rows.shift().split(",");
-        var ti = head.indexOf("time"), vi = head.indexOf("value"), ci = head.indexOf("parameter_code"), si = head.indexOf("monitoring_location_id");
+        var ti = head.indexOf("time"), vi = head.indexOf("value"), ci = head.indexOf("parameter_code");
         var out = {};
         rows.forEach(function (line) {
-          var c = line.split(","), v = parseFloat(c[vi]), t = Date.parse((c[ti] || "").replace(" ", "T"));
-          var code = c[ci], site = si >= 0 && c[si] ? c[si].replace("USGS-", "") : sites[0];
-          if (!site || !code || isNaN(v) || v <= -999 || isNaN(t)) return;
-          out[site] = out[site] || {};
-          (out[site][code] = out[site][code] || []).push([t, toF(code, v)]);
+          var c = line.split(","), v = parseFloat(c[vi]), t = Date.parse((c[ti] || "").replace(" ", "T")), code = c[ci];
+          if (!code || isNaN(v) || v <= -999 || isNaN(t)) return;
+          (out[code] = out[code] || []).push([t, toF(code, v)]);
         });
-        Object.keys(out).forEach(function (s) {
-          Object.keys(out[s]).forEach(function (k) { out[s][k].sort(function (a, b) { return a[0] - b[0]; }); });
-        });
+        Object.keys(out).forEach(function (k) { out[k].sort(function (a, b) { return a[0] - b[0]; }); });
         return out;
       });
   }
@@ -135,22 +135,20 @@
 
   function fetchDirectFallback() {
     var sites = GAUGES.map(function (g) { return g[0]; });
-    var otherSites = sites.filter(function (s) { return s !== VIDA; });
     return Promise.all([
       directLatest(sites).catch(function () { return {}; }),
-      directHistory([VIDA], ["00060", "00010", "00065"], 30, false).catch(function () { return {}; }),
-      directHistory(otherSites, ["00060"], 7, true).catch(function () { return {}; }),
+      Promise.all(GAUGES.map(function (g) {
+        return directHistory(g[0], ["00060", "00010", "00065"], 30).then(function (h) { return [g[0], h]; }).catch(function () { return [g[0], {}]; });
+      })),
       Promise.all(GAUGES.map(function (g) {
         return directNoaa(g[3]).then(function (f) { return [g[3], f]; }).catch(function () { return [g[3], null]; });
       }))
     ]).then(function (res) {
-      var latest = res[0], hVida = res[1], hOther = res[2], forecasts = {};
-      var history = {};
-      if (hVida[VIDA]) history[VIDA] = hVida[VIDA];
-      Object.keys(hOther).forEach(function (s) { history[s] = hOther[s]; });
-      res[3].forEach(function (pair) { if (pair[1]) forecasts[pair[0]] = pair[1]; });
+      var latest = res[0], history = {}, forecasts = {};
+      res[1].forEach(function (pair) { if (Object.keys(pair[1]).length) history[pair[0]] = pair[1]; });
+      res[2].forEach(function (pair) { if (pair[1]) forecasts[pair[0]] = pair[1]; });
       var payload = {
-        version: 1,
+        version: 2,
         fetchedAt: Date.now(),
         usgsFetchedAt: Date.now(),
         stale: false,
@@ -164,16 +162,33 @@
   }
 
   /* ---------- Page state & rendering ---------- */
-  var vida = null, fc = {}, fcIssued = null, metric = "00060", days = 1;
+  var currentSite = VIDA, riverData = null, activeSeries = null, fc = {}, fcIssued = null, metric = "00060", days = 1;
 
   var wrap = $("gauges");
   wrap.innerHTML = GAUGES.map(function (g) {
-    return '<div class="gc' + (g[0] === VIDA ? " featured" : "") + '" id="g' + g[0] + '" data-site="' + g[0] + '"><span class="where">' + g[2] + '</span><h3>' + g[1] + '</h3>' +
+    var isSelected = g[0] === currentSite;
+    return '<div class="gc' + (isSelected ? " featured" : "") + '" id="g' + g[0] + '" data-site="' + g[0] + '" role="button" tabindex="0" aria-pressed="' + (isSelected ? "true" : "false") + '">' +
+      '<div class="gc-top"><span class="where">' + g[2] + '</span><span class="viewing">Viewing</span></div>' +
+      '<h3>' + g[1] + '</h3>' +
       '<div class="vals"><div><b class="f">—</b> <span>cfs</span></div><div><b class="t">—</b> <span>water</span></div></div>' +
       '<div class="spark-wrap"><span class="spin sm" aria-hidden="true"></span><svg class="spark" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><rect class="fcband" y="0" height="44" fill="rgba(181,101,43,.08)" width="0"/><line class="nowl" y1="0" y2="44" stroke="#1c2422" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" opacity="0"/><path class="obs" fill="none" stroke="#2d5a55" stroke-width="2" vector-effect="non-scaling-stroke"/><path class="fcp" fill="none" stroke="#b5652b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>' +
       '<div class="spark-cap"><span>Last 7 days</span><span class="fc-lab"></span></div>' +
       '<div class="row"><span class="tr"></span><a href="https://waterdata.usgs.gov/monitoring-location/' + g[0] + '/" target="_blank" rel="noopener">USGS ' + g[0] + ' ↗</a></div></div>';
   }).join("");
+
+  wrap.addEventListener("click", function (e) {
+    if (e.target.closest("a")) return;
+    var card = e.target.closest(".gc");
+    if (card) selectGauge(card.dataset.site, true);
+  });
+  wrap.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("a")) return;
+    var card = e.target.closest(".gc");
+    if (!card) return;
+    e.preventDefault();
+    selectGauge(card.dataset.site, true);
+  });
 
   function pick(group, attr, cb) {
     $(group).addEventListener("click", function (e) {
@@ -201,17 +216,17 @@
   }
 
   function draw() {
-    var M = METRIC[metric], span = days === 1 ? "24 hours" : days + " days";
-    if (!vida) { set("c-title", M.name + " near Vida, last " + span); return; }
+    var M = METRIC[metric], span = days === 1 ? "24 hours" : days + " days", gInfo = findGauge(currentSite);
+    if (!activeSeries) { set("c-title", M.name + " " + gInfo[4] + ", last " + span); return; }
     var box = $("chart"), old = box.querySelector("svg"); if (old) old.remove();
     $("tip").style.opacity = 0;
-    var all = vida[metric] || [], now = all.length ? last(all).t : new Date(), start = now - days * 864e5;
+    var all = activeSeries[metric] || [], now = all.length ? last(all).t : new Date(), start = now - days * 864e5;
     var pts = all.filter(function (p) { return p.t >= start; });
     /* forecast: 2 days ahead on the 24-hour view, 6 on the 7-day view (puts today just right of centre), 7 on 30 days */
     var ahead = (days === 1 ? 2 : days === 7 ? 6 : 7) * 864e5;
     var fpts = (fc[metric] || []).filter(function (p) { return p.t > now && p.t <= +now + ahead; });
     var hasFc = fpts.length > 0, end = hasFc ? last(fpts).t : now;
-    set("c-title", M.name + " near Vida, last " + span + (hasFc ? " and NOAA forecast" : ""));
+    set("c-title", M.name + " " + gInfo[4] + ", last " + span + (hasFc ? " and NOAA forecast" : ""));
     $("legend").hidden = !hasFc;
     if (pts.length < 2) { $("c-msg").hidden = false; set("c-msg", "This gauge has no " + M.name.toLowerCase() + " readings for this period."); table([]); return; }
     $("c-msg").hidden = true;
@@ -223,7 +238,7 @@
     var x = function (t) { return L + (t - start) / (end - start) * (W - L - R); };
     var y = function (v) { return T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); };
 
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": M.name + " near Vida over the last " + span + ", from " + M.fmt(Math.min.apply(0, pts.map(function (p) { return p.v; }))) + " to " + M.fmt(Math.max.apply(0, pts.map(function (p) { return p.v; }))) + M.unit + (hasFc ? ". NOAA forecasts " + M.fmt(last(fpts).v) + M.unit + " by " + whenFmt(last(fpts).t) : "") });
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": M.name + " " + gInfo[4] + " over the last " + span + ", from " + M.fmt(Math.min.apply(0, pts.map(function (p) { return p.v; }))) + " to " + M.fmt(Math.max.apply(0, pts.map(function (p) { return p.v; }))) + M.unit + (hasFc ? ". NOAA forecasts " + M.fmt(last(fpts).v) + M.unit + " by " + whenFmt(last(fpts).t) : "") });
     if (hasFc) el("rect", { x: x(now), y: T, width: x(end) - x(now), height: H - T - B, fill: "rgba(181,101,43,.07)" }, svg);
     var g = el("g", { class: "grid" }, svg);
     ticks.forEach(function (v) {
@@ -313,60 +328,103 @@
     card.querySelector(".spark").setAttribute("aria-label", "Flow, last 7 days" + (fpts.length ? ", then NOAA forecast to " + whenFmt(last(fpts).t) + ": " + Math.round(last(fpts).v).toLocaleString() + " cfs" : ""));
   }
 
-  function applyData(data) {
-    var latest = data.latest || {}, hist = data.history || {}, forecasts = data.forecasts || {};
-    var v = latest[VIDA] || {}, f = v["00060"], t = v["00010"], h = v["00065"];
-    if (f) set("v-flow", METRIC["00060"].fmt(f[1]));
-    if (t) set("v-temp", METRIC["00010"].fmt(t[1]) + "°F");
-    if (h) set("v-height", METRIC["00065"].fmt(h[1]) + " ft");
-    if (v["63680"]) set("v-turb", v["63680"][1].toFixed(1) + " FNU");
-    if (v["00300"]) set("v-do", v["00300"][1].toFixed(1) + " mg/L");
-    if (v["00400"]) set("v-ph", v["00400"][1].toFixed(1));
+  function selectGauge(site, scrollIfHidden) {
+    var gInfo = findGauge(site);
+    currentSite = gInfo[0];
+
+    GAUGES.forEach(function (g) {
+      var card = $("g" + g[0]);
+      if (!card) return;
+      var active = g[0] === currentSite;
+      card.classList.toggle("featured", active);
+      card.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    set("g-where", gInfo[1] + ", now");
+    set("d-place", gInfo[2]);
+    set("d-name", gInfo[1]);
+    set("d-id", "USGS gauge " + gInfo[0]);
+    var usgsLink = $("d-usgs");
+    if (usgsLink) usgsLink.href = "https://waterdata.usgs.gov/monitoring-location/" + gInfo[0] + "/";
+    var fcLink = $("fc-link");
+    if (fcLink) {
+      fcLink.href = "https://www.nwrfc.noaa.gov/river/station/flowplot/flowplot.cgi?lid=" + gInfo[3];
+      fcLink.textContent = "NOAA flow forecast for " + gInfo[5] + " ↗";
+    }
+
+    if (!riverData) {
+      draw();
+      return;
+    }
+
+    var latest = riverData.latest || {}, hist = riverData.history || {}, forecasts = riverData.forecasts || {};
+    var v = latest[currentSite] || {}, f = v["00060"], t = v["00010"], h = v["00065"];
+    set("v-flow", f ? METRIC["00060"].fmt(f[1]) : "—");
+    set("v-temp", t ? METRIC["00010"].fmt(t[1]) + "°F" : "—");
+    set("v-height", h ? METRIC["00065"].fmt(h[1]) + " ft" : "—");
+    set("v-turb", v["63680"] ? v["63680"][1].toFixed(1) + " FNU" : "—");
+    set("v-do", v["00300"] ? v["00300"][1].toFixed(1) + " mg/L" : "—");
+    set("v-ph", v["00400"] ? v["00400"][1].toFixed(1) : "—");
 
     var w = f || t || h;
-    var refTime = w ? new Date(w[0]) : (data.observedAt ? new Date(data.observedAt) : (data.usgsFetchedAt ? new Date(data.usgsFetchedAt) : null));
+    var refTime = w ? new Date(w[0]) : (riverData.observedAt ? new Date(riverData.observedAt) : (riverData.usgsFetchedAt ? new Date(riverData.usgsFetchedAt) : null));
     var notice = $("river-notice");
-    if (data.stale) {
+    if (riverData.stale) {
       set("v-updated", "Cached readings" + (refTime ? " · Last updated " + whenFmt(refTime) : ""));
       if (notice) {
         notice.hidden = false;
         notice.innerHTML = 'USGS live readings are temporarily unavailable. Showing the last received readings' +
           (refTime ? ' from <strong>' + whenFmt(refTime) + '</strong>' : '') +
-          '. <a href="https://waterdata.usgs.gov/monitoring-location/14162500/" target="_blank" rel="noopener">Check USGS directly ↗</a>';
+          '. <a href="https://waterdata.usgs.gov/monitoring-location/' + currentSite + '/" target="_blank" rel="noopener">Check USGS directly ↗</a>';
       }
     } else {
       set("v-updated", "Live from USGS · NOAA forecast" + (refTime ? " · Updated " + whenFmt(refTime) : ""));
       if (notice) { notice.hidden = true; notice.textContent = ""; }
     }
 
-    var vidaRaw = hist[VIDA] || {};
-    vida = {
-      "00060": toPts(vidaRaw["00060"], false),
-      "00010": toPts(vidaRaw["00010"], false),
-      "00065": toPts(vidaRaw["00065"], false)
+    var siteRaw = hist[currentSite] || {};
+    activeSeries = {
+      "00060": toPts(siteRaw["00060"], false),
+      "00010": toPts(siteRaw["00010"], false),
+      "00065": toPts(siteRaw["00065"], false)
     };
-    var tr = trend(vida["00060"]);
-    if (tr) set("v-trend", tr[0] + " " + tr[1]);
+    var tr = trend(activeSeries["00060"]);
+    set("v-trend", tr ? tr[0] + " " + tr[1] : "—");
 
-    var vFc = forecasts["VIDO3"] || {};
+    var sFc = forecasts[gInfo[3]] || {};
     fc = {
-      "00065": toPts(vFc["00065"], true),
-      "00060": toPts(vFc["00060"], true)
+      "00065": toPts(sFc["00065"], true),
+      "00060": toPts(sFc["00060"], true)
     };
-    fcIssued = vFc.issued ? new Date(vFc.issued) : null;
-    if (fcIssued) set("fc-issued", "Forecast: NOAA, issued " + whenFmt(fcIssued) + ".");
+    fcIssued = sFc.issued ? new Date(sFc.issued) : null;
+    set("fc-issued", fcIssued ? "Forecast: NOAA, issued " + whenFmt(fcIssued) + "." : "");
+
     draw();
+
+    if (scrollIfHidden) {
+      var grid = document.querySelector(".rc-grid");
+      if (grid && grid.getBoundingClientRect().top < 80) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  }
+
+  function applyData(data) {
+    riverData = data;
+    var latest = data.latest || {}, hist = data.history || {}, forecasts = data.forecasts || {};
 
     GAUGES.forEach(function (g) {
       var s = latest[g[0]] || {}, card = $("g" + g[0]);
       if (!card) return;
-      if (s["00060"]) card.querySelector(".f").textContent = METRIC["00060"].fmt(s["00060"][1]);
-      if (s["00010"]) card.querySelector(".t").textContent = METRIC["00010"].fmt(s["00010"][1]) + "°F";
+      card.querySelector(".f").textContent = s["00060"] ? METRIC["00060"].fmt(s["00060"][1]) : "—";
+      card.querySelector(".t").textContent = s["00010"] ? METRIC["00010"].fmt(s["00010"][1]) + "°F" : "—";
       if (!s["00060"] && !s["00010"]) card.querySelector(".tr").textContent = "No recent reading";
       var gHist = toPts((hist[g[0]] || {})["00060"], false);
       var gFc = toPts((forecasts[g[3]] || {})["00060"], true);
       sparkFill(g[0], gHist, gFc);
     });
+
+    selectGauge(currentSite, false);
   }
 
   function showUnavailable() {

@@ -19,9 +19,9 @@ import {
   buildClientPayload,
 } from "../../lib/river-data.js";
 
-const KV_KEY = "snapshot:v1";
-const CACHE_URL = "https://river-cache.internal/snapshot-v1";
-const OTHER_SITES = GAUGES.filter((g) => g.site !== VIDA).map((g) => g.site);
+const KV_KEY = "snapshot:v2";
+const CACHE_URL = "https://river-cache.internal/snapshot-v2";
+const HIST_PARAMS = ["00060", "00010", "00065"];
 
 function jsonResponse(data, status = 200, cacheControl = "no-store") {
   return new Response(JSON.stringify(data), {
@@ -121,17 +121,15 @@ async function fetchUpstream(env, timeoutMs) {
 
   const siteIds = GAUGES.map((g) => `USGS-${g.site}`).join(",");
   const start30 = isoDaysAgo(nowMs, 30);
-  const start7 = isoDaysAgo(nowMs, 7);
 
-  const vidaCsvUrl = (code) =>
-    `${OGC_BASE}continuous/items?f=csv&limit=10000&skipGeometry=true&properties=time,value,parameter_code&monitoring_location_id=USGS-${VIDA}&parameter_code=${code}&datetime=${start30}/..`;
+  const histCsvUrl = (site, code) =>
+    `${OGC_BASE}continuous/items?f=csv&limit=10000&skipGeometry=true&properties=time,value,parameter_code&monitoring_location_id=USGS-${site}&parameter_code=${code}&datetime=${start30}/..`;
 
   const urls = [
     { kind: "latest", url: `${OGC_BASE}latest-continuous/items?f=json&limit=500&skipGeometry=true&monitoring_location_id=${siteIds}&parameter_code=${WQ_PARAMS.join(",")}`, headers: usgsHeaders, type: "json" },
-    { kind: "vidaHist", code: "00060", url: vidaCsvUrl("00060"), headers: usgsHeaders, type: "text" },
-    { kind: "vidaHist", code: "00010", url: vidaCsvUrl("00010"), headers: usgsHeaders, type: "text" },
-    { kind: "vidaHist", code: "00065", url: vidaCsvUrl("00065"), headers: usgsHeaders, type: "text" },
-    { kind: "otherHist", url: `${OGC_BASE}continuous/items?f=csv&limit=10000&skipGeometry=true&properties=monitoring_location_id,time,value,parameter_code&monitoring_location_id=${OTHER_SITES.map((s) => `USGS-${s}`).join(",")}&parameter_code=00060&datetime=${start7}/..`, headers: usgsHeaders, type: "text" },
+    ...GAUGES.flatMap((g) =>
+      HIST_PARAMS.map((code) => ({ kind: "hist", site: g.site, code, url: histCsvUrl(g.site, code), headers: usgsHeaders, type: "text" }))
+    ),
     ...GAUGES.map((g) => ({ kind: "noaa", lid: g.lid, url: `${NOAA_BASE}${g.lid}/stageflow`, headers: noaaHeaders, type: "json" })),
   ];
 
@@ -159,23 +157,13 @@ async function fetchUpstream(env, timeoutMs) {
     if (item.kind === "latest") {
       latest = parseLatestJson(data);
       latestOk = Object.keys(latest).length > 0;
-    } else if (item.kind === "vidaHist") {
-      const parsed = parseHistoryCsv(data, VIDA);
-      const series = parsed[VIDA]?.[item.code];
+    } else if (item.kind === "hist") {
+      const parsed = parseHistoryCsv(data, item.site);
+      const series = parsed[item.site]?.[item.code];
       if (series && series.length > 0) {
-        history[VIDA] = history[VIDA] || {};
-        history[VIDA][item.code] = downsampleSeries(series, nowMs);
-        if (item.code === "00060") vidaFlowHistOk = true;
-      }
-    } else if (item.kind === "otherHist") {
-      const parsed = parseHistoryCsv(data);
-      for (const site of Object.keys(parsed)) {
-        history[site] = history[site] || {};
-        for (const code of Object.keys(parsed[site])) {
-          if (parsed[site][code].length > 0) {
-            history[site][code] = downsampleSeries(parsed[site][code], nowMs);
-          }
-        }
+        history[item.site] = history[item.site] || {};
+        history[item.site][item.code] = downsampleSeries(series, nowMs);
+        if (item.site === VIDA && item.code === "00060") vidaFlowHistOk = true;
       }
     } else if (item.kind === "noaa") {
       const parsed = parseNoaaJson(data);

@@ -47,7 +47,7 @@
    falling back to direct USGS API calls (e.g. localhost dev) or localStorage if offline. */
 (function () {
   var OGC = "https://api.waterdata.usgs.gov/ogcapi/v1/collections/", SITE = "USGS-14162500", VIDA = "14162500";
-  var STORAGE_KEY = "mrga_river_v1";
+  var STORAGE_KEY = "mrga_river_v2";
   function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
   var wrapEl = document.getElementById("g-spark-wrap");
 

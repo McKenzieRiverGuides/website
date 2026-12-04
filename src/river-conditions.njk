@@ -13,7 +13,7 @@ pageScript: river.js
       <p class="status" id="v-updated"><span class="spin sm light" aria-hidden="true"></span>Loading live readings…</p>
     </div>
     <div class="now" aria-live="polite">
-      <span class="now-where">McKenzie near Vida, now</span>
+      <span class="now-where" id="g-where">McKenzie near Vida, now</span>
       <div class="now-vals">
         <div><b id="v-flow">—</b><span>cfs</span></div>
         <div><b id="v-temp">—</b><span>water</span></div>
@@ -28,16 +28,16 @@ pageScript: river.js
     <div class="river-notice" id="river-notice" hidden role="status"></div>
     <div class="rc-grid">
     <div class="card">
-      <span class="eyebrow">Main gauge</span>
-      <h2>McKenzie near Vida</h2>
-      <small class="updated">USGS gauge 14162500</small>
+      <span class="eyebrow" id="d-place">Main gauge</span>
+      <h2 id="d-name">McKenzie near Vida</h2>
+      <small class="updated" id="d-id">USGS gauge 14162500</small>
       <div class="small">
         <div><b id="v-height">—</b><span>Gauge height</span></div>
         <div><b id="v-turb">—</b><span>Turbidity</span></div>
         <div><b id="v-do">—</b><span>Oxygen</span></div>
         <div><b id="v-ph">—</b><span>pH</span></div>
       </div>
-      <p class="note-sm">Turbidity is how cloudy the water is: lower is clearer. <a href="https://waterdata.usgs.gov/monitoring-location/14162500/" target="_blank" rel="noopener">All readings at USGS ↗</a></p>
+      <p class="note-sm">Turbidity is how cloudy the water is: lower is clearer. <a id="d-usgs" href="https://waterdata.usgs.gov/monitoring-location/14162500/" target="_blank" rel="noopener">All readings at USGS ↗</a></p>
     </div>
 
     <div class="card">
@@ -61,7 +61,7 @@ pageScript: river.js
       </div>
       <div class="chart-foot">
         <span>Observed: USGS (provisional). <span id="fc-issued"></span></span>
-        <a href="https://www.nwrfc.noaa.gov/river/station/flowplot/flowplot.cgi?lid=VIDO3" target="_blank" rel="noopener">NOAA flow forecast for Vida ↗</a>
+        <a id="fc-link" href="https://www.nwrfc.noaa.gov/river/station/flowplot/flowplot.cgi?lid=VIDO3" target="_blank" rel="noopener">NOAA flow forecast for Vida ↗</a>
       </div>
       <details class="table">
         <summary>Show as a table</summary>
@@ -69,21 +69,12 @@ pageScript: river.js
       </details>
     </div>
     </div>
+    <div class="gauge-pick-bar"><span>Select a gauge · Upstream to downstream</span></div>
+    <div class="gauges" id="gauges" role="group" aria-label="Choose a McKenzie River gauge"></div>
   </div>
 </section>
 
 <section class="alt">
-  <div class="wrap">
-    <div class="sec-head">
-      <div><span class="eyebrow">Along the river</span><h2>Gauges with a NOAA forecast</h2></div>
-      <p>Listed upstream to downstream. Each line shows the last 7 days of flow, then NOAA’s forecast in orange.</p>
-    </div>
-    <div class="flow-line">Upstream</div>
-    <div class="gauges" id="gauges"></div>
-  </div>
-</section>
-
-<section>
   <div class="wrap split">
     <div class="prose">
       <span class="eyebrow">From our guides</span>
@@ -100,7 +91,7 @@ pageScript: river.js
   </div>
 </section>
 
-<section class="alt">
+<section>
   <div class="wrap">
     <div class="sec-head">
       <div><span class="eyebrow">Before you go</span><h2>Fishing reports, rules &amp; weather</h2></div>
