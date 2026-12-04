@@ -24,7 +24,9 @@ pageScript: river.js
 </div>
 
 <section class="tight">
-  <div class="wrap rc-grid">
+  <div class="wrap">
+    <div class="river-notice" id="river-notice" hidden role="status"></div>
+    <div class="rc-grid">
     <div class="card">
       <span class="eyebrow">Main gauge</span>
       <h2>McKenzie near Vida</h2>
@@ -54,7 +56,7 @@ pageScript: river.js
       <div class="chart-head"><div class="chart-title" id="c-title">Flow near Vida, last 7 days</div>
         <div class="legend" id="legend" hidden><span><i class="sw obs"></i>Observed (USGS)</span><span><i class="sw fc"></i>NOAA forecast</span></div></div>
       <div class="chart" id="chart">
-        <div class="chart-msg" id="c-msg"><div><span class="spin" aria-hidden="true"></span>Loading the last 30 days…</div></div>
+        <div class="chart-msg" id="c-msg"><div><span class="spin" aria-hidden="true"></span>Loading river readings…</div></div>
         <div class="tip" id="tip"></div>
       </div>
       <div class="chart-foot">
@@ -65,6 +67,7 @@ pageScript: river.js
         <summary>Show as a table</summary>
         <table><thead><tr><th id="t-when">Day</th><th>Low</th><th>Average</th><th>High</th></tr></thead><tbody id="t-body"></tbody></table>
       </details>
+    </div>
     </div>
   </div>
 </section>

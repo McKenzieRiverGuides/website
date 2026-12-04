@@ -146,9 +146,19 @@ npm run build      # build into _site/
 
 ## River data
 
-- Live numbers come from the **USGS Water Data OGC API** (`api.waterdata.usgs.gov/ogcapi/v0/collections/`,
-  fast, CORS open), not the slow legacy `waterservices.usgs.gov`. Forecasts come from **NOAA NWPS**
+- Live numbers and forecasts are served through the Cloudflare Pages Function **`/api/river`**
+  (`functions/api/river.js` + shared helpers in `lib/river-data.js`), which fetches from the **USGS Water Data
+  OGC API v1** (`api.waterdata.usgs.gov/ogcapi/v1/collections/`) and **NOAA NWPS**
   (`api.water.noaa.gov/nwps/v1/gauges/<LID>/stageflow`). Homepage card: gauge 14162500 (Vida).
+- **Caching & outage protection:** `/api/river` caches the combined snapshot in Cloudflare KV (`RIVER_KV` binding,
+  falling back to Cloudflare's Cache API if `RIVER_KV` isn't bound yet) for 20 minutes, uses stale-while-revalidate
+  for up to 4 hours, and preserves the last good readings if USGS or NOAA goes down (with a 5-minute retry cooldown).
+  On cold start during a USGS outage, it falls back to NOAA's observed flow/stage series. An optional free
+  `USGS_API_KEY` secret in Cloudflare Pages settings avoids USGS per-IP rate limits.
+- When serving cached/fallback data (`stale: true` or older than 2 hours), the page displays an honest banner
+  (`#river-notice`) and timestamp (`Cached readings · Last updated …`) rather than presenting stale data as live.
+- On local dev (`npm run dev` on `localhost:8768`, where Pages Functions don't run) or if `/api/river` fails, `river.js`
+  and `home.js` fall back cleanly to direct browser fetches to USGS/NOAA and then to `localStorage` (`mrga_river_v1`).
 - River page gauge cards show only the gauges NOAA forecasts: 14158850 Trail Bridge Dam (TRBO3),
   14162500 Vida (VIDO3), 14163900 Walterville (MCZO3). "Reading the numbers" is for the guides to write.
 
