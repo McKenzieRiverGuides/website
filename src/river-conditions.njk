@@ -48,12 +48,12 @@ pageScript: river.js
           <button type="button" data-m="00065" aria-pressed="false">Gauge height</button>
         </div>
         <div class="seg" role="group" aria-label="Time range" id="range">
-          <button type="button" data-d="1" aria-pressed="false">24 hours</button>
-          <button type="button" data-d="7" aria-pressed="true">7 days</button>
+          <button type="button" data-d="1" aria-pressed="true">24 hours</button>
+          <button type="button" data-d="7" aria-pressed="false">7 days</button>
           <button type="button" data-d="30" aria-pressed="false">30 days</button>
         </div>
       </div>
-      <div class="chart-head"><div class="chart-title" id="c-title">Flow near Vida, last 7 days</div>
+      <div class="chart-head"><div class="chart-title" id="c-title">Flow near Vida, last 24 hours</div>
         <div class="legend" id="legend" hidden><span><i class="sw obs"></i>Observed (USGS)</span><span><i class="sw fc"></i>NOAA forecast</span></div></div>
       <div class="chart" id="chart">
         <div class="chart-msg" id="c-msg"><div><span class="spin" aria-hidden="true"></span>Loading river readings…</div></div>
@@ -65,7 +65,7 @@ pageScript: river.js
       </div>
       <details class="table">
         <summary>Show as a table</summary>
-        <table><thead><tr><th id="t-when">Day</th><th>Low</th><th>Average</th><th>High</th></tr></thead><tbody id="t-body"></tbody></table>
+        <table><thead><tr><th id="t-when">Time</th><th>Low</th><th>Average</th><th>High</th></tr></thead><tbody id="t-body"></tbody></table>
       </details>
     </div>
     </div>

@@ -164,7 +164,7 @@
   }
 
   /* ---------- Page state & rendering ---------- */
-  var vida = null, fc = {}, fcIssued = null, metric = "00060", days = 7;
+  var vida = null, fc = {}, fcIssued = null, metric = "00060", days = 1;
 
   var wrap = $("gauges");
   wrap.innerHTML = GAUGES.map(function (g) {
