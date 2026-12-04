@@ -40,6 +40,21 @@
     return Math.abs(ch) < 0.05 ? ["→", "Steady"] : ch > 0 ? ["↑", "Rising"] : ["↓", "Dropping"];
   }
 
+  /* forecast flow direction over the next 24 hours vs current reading */
+  function forecastTrend(cur, fpts) {
+    if (!cur || !cur.v || !fpts || !fpts.length) return null;
+    var now = +cur.t, cutoff = now + 864e5;
+    var pts = fpts.filter(function (p) { return +p.t > now && +p.t <= cutoff; });
+    if (!pts.length) pts = fpts.filter(function (p) { return +p.t > now && +p.t <= now + 36 * 36e5; }).slice(0, 1);
+    if (!pts.length) return null;
+    var end = pts[pts.length - 1].v;
+    var avg = pts.reduce(function (s, p) { return s + p.v; }, 0) / pts.length;
+    var chEnd = (end - cur.v) / cur.v;
+    var chAvg = (avg - cur.v) / cur.v;
+    var ch = Math.abs(chAvg) > Math.abs(chEnd) ? chAvg : chEnd;
+    return Math.abs(ch) < 0.05 ? ["→", "Steady"] : ch > 0 ? ["↑", "Rising"] : ["↓", "Dropping"];
+  }
+
   function toPts(arr, isForecast) {
     return (arr || []).map(function (p) {
       var o = { t: new Date(p[0]), v: p[1] };
@@ -303,12 +318,13 @@
   }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
 
-  function sparkFill(site, pts, fpts) {
+  function sparkFill(site, pts, fpts, cur) {
     var card = $("g" + site); if (!card) return;
     card.querySelector(".spark-wrap").classList.add("done");
     var anchor = pts.length ? last(pts).t : Date.now();
     var week = pts.filter(function (p) { return p.t >= anchor - 7 * 864e5; });
-    var tr = trend(week), trEl = card.querySelector(".tr");
+    var refPt = cur || last(week);
+    var tr = forecastTrend(refPt, fpts) || trend(week), trEl = card.querySelector(".tr");
     if (tr) trEl.textContent = tr[0] + " " + tr[1]; else if (!week.length) trEl.textContent = trEl.textContent || "No recent flow line";
     if (week.length < 2) return;
     var now = last(week).t;
@@ -388,8 +404,6 @@
       "00010": toPts(siteRaw["00010"], false),
       "00065": toPts(siteRaw["00065"], false)
     };
-    var tr = trend(activeSeries["00060"]);
-    set("v-trend", tr ? tr[0] + " " + tr[1] : "—");
 
     var sFc = forecasts[gInfo[3]] || {};
     fc = {
@@ -398,6 +412,10 @@
     };
     fcIssued = sFc.issued ? new Date(sFc.issued) : null;
     set("fc-issued", fcIssued ? "Forecast: NOAA, issued " + whenFmt(fcIssued) + "." : "");
+
+    var curFlow = f ? { t: new Date(f[0]), v: f[1] } : last(activeSeries["00060"]);
+    var tr = forecastTrend(curFlow, fc["00060"]);
+    set("v-trend", tr ? tr[0] + " " + tr[1] : "—");
 
     draw();
 
@@ -421,7 +439,8 @@
       if (!s["00060"] && !s["00010"]) card.querySelector(".tr").textContent = "No recent reading";
       var gHist = toPts((hist[g[0]] || {})["00060"], false);
       var gFc = toPts((forecasts[g[3]] || {})["00060"], true);
-      sparkFill(g[0], gHist, gFc);
+      var gCur = s["00060"] ? { t: new Date(s["00060"][0]), v: s["00060"][1] } : null;
+      sparkFill(g[0], gHist, gFc, gCur);
     });
 
     selectGauge(currentSite, false);
